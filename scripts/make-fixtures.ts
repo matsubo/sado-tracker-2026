@@ -6,7 +6,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { getRaceConfig } from "@/config/races";
-import { decodeCp932 } from "@/lib/csv/decode";
+import { decodeExport } from "@/lib/csv/decode";
 import { parseCsv } from "@/lib/csv/parse";
 
 const SOURCE_DIR = ".data/history";
@@ -58,7 +58,7 @@ function main(): void {
     }
 
     const buffer = readFileSync(path);
-    const text = decodeCp932(
+    const text = decodeExport(
       buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
     );
     const rows = parseCsv(text);

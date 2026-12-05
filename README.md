@@ -41,7 +41,9 @@ Live at [sado-tracker-2026.teraren.com](https://sado-tracker-2026.teraren.com/).
 
 The timing site exposes a CSV export holding every athlete in every division,
 so no page scraping is needed. The server downloads it once a minute, decodes
-Shift_JIS, merges each timing column with the millisecond column that follows
+it (Shift_JIS through the 2026 race, UTF-8 since December 2026; the site has
+also answered HTTP 500 with the full export since then, so the body decides),
+merges each timing column with the millisecond column that follows
 it, and recomputes the whole field. Pages poll a small endpoint and refetch
 only when the update time changes, so nothing reloads under the reader.
 

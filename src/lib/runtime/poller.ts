@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { getRaceConfig, HISTORY_YEARS, type RaceConfig } from "@/config/races";
 import { type ComputeOptions, computeSnapshot } from "@/lib/compute/snapshot";
-import { decodeCp932 } from "@/lib/csv/decode";
+import { decodeExport } from "@/lib/csv/decode";
 import { fetchCsv } from "@/lib/csv/fetch";
 import { toSnapshot } from "@/lib/csv/normalize";
 import { parseCsv } from "@/lib/csv/parse";
@@ -110,7 +110,7 @@ function historyPath(env: Partial<NodeJS.ProcessEnv>, year: number): string {
 
 /** A Node Buffer is a Uint8Array view, which the decoder takes as it is. */
 function decodeFile(buffer: Buffer): string {
-  return decodeCp932(buffer);
+  return decodeExport(buffer);
 }
 
 /**
@@ -190,7 +190,7 @@ async function fetchLive(year: number, deps: PollerDeps): Promise<RaceSnapshot> 
   }
 
   const buffer = await deps.fetchCsv(config.csvUrl);
-  return toSnapshot(parseCsv(decodeCp932(buffer)), config, deps.wallClock());
+  return toSnapshot(parseCsv(decodeExport(buffer)), config, deps.wallClock());
 }
 
 /** Hide checkpoints that have not happened yet in the replayed timeline. */
