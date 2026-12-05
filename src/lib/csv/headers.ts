@@ -29,7 +29,7 @@ const PRE_RACE_HEADERS: Record<string, string> = {
   入水: "waterEntry",
 };
 
-const BIB_HEADERS = ["No.", "ﾅﾝﾊﾞｰ", "ナンバー"];
+export const BIB_HEADERS = ["No.", "ﾅﾝﾊﾞｰ", "ナンバー"];
 const SEX_HEADERS = ["性別"];
 const DIVISION_HEADERS = ["部門"];
 const AGE_HEADERS = ["年齢区分"];

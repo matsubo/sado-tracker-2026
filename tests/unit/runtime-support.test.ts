@@ -109,6 +109,22 @@ describe("fetchCsv", () => {
     });
   });
 
+  it("takes the export from an error response, as the timing site sends it", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(body, { status: 500 }));
+    vi.stubGlobal("fetch", fetchSpy);
+    const result = await fetchCsv("https://example.test/x", { retryDelayMs: 0 });
+    expect(result.byteLength).toBe(body.byteLength);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("still fails on an error page that is not the export", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("<html>Server Error</html>", { status: 500 })),
+    );
+    await expect(fetchCsv("https://example.test/x", { retryDelayMs: 0 })).rejects.toThrow(/twice/);
+  });
+
   it("treats an empty body as a failure", async () => {
     vi.stubGlobal(
       "fetch",

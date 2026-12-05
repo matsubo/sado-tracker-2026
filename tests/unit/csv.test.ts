@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getRaceConfig } from "@/config/races";
-import { decodeCp932 } from "@/lib/csv/decode";
+import { decodeExport } from "@/lib/csv/decode";
 import { toSnapshot } from "@/lib/csv/normalize";
 import { parseCsv } from "@/lib/csv/parse";
 
@@ -10,7 +10,7 @@ const FETCHED_AT = Date.parse("2026-09-06T12:00:00+09:00");
 
 function loadFixture() {
   const buffer = readFileSync("tests/fixtures/sample-2026.csv");
-  const text = decodeCp932(
+  const text = decodeExport(
     buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
   );
   return toSnapshot(parseCsv(text), config, FETCHED_AT);
@@ -18,15 +18,20 @@ function loadFixture() {
 
 const jst = (iso: string) => Date.parse(iso);
 
-describe("decodeCp932", () => {
+describe("decodeExport", () => {
   it("recovers the Japanese headers and names", () => {
     const buffer = readFileSync("tests/fixtures/sample-2026.csv");
-    const text = decodeCp932(
+    const text = decodeExport(
       buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
     );
     expect(text).toContain("年齢区分");
     expect(text).toContain("佐和田　蓮");
     expect(text).toContain("ﾗﾝS（本部）");
+  });
+
+  it("reads a UTF-8 export, which the timing site serves since 2026-12", () => {
+    const utf8 = new TextEncoder().encode('"No.","名前","部門"\r\n1,佐和田　蓮,Aタイプ\r\n');
+    expect(decodeExport(utf8)).toBe('"No.","名前","部門"\r\n1,佐和田　蓮,Aタイプ\r\n');
   });
 });
 
@@ -135,7 +140,7 @@ describe("toSnapshot", () => {
 
   it("rejects a duplicate bib rather than silently keeping one row", () => {
     const buffer = readFileSync("tests/fixtures/sample-2026.csv");
-    const text = decodeCp932(
+    const text = decodeExport(
       buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
     );
     const rows = parseCsv(text);
